@@ -1,7 +1,32 @@
-export const movies = [
-  { id: 1, title: "Inception", year: 2010, genre: "sci-fi" },
-  { id: 2, title: "Toy Story", year: 1995, genre: "animation" },
-  { id: 3, title: "The Matrix", year: 1999, genre: "sci-fi" },
-  { id: 4, title: "Up", year: 2009, genre: "animation" },
-  { id: 5, title: "Gladiator", year: 2000, genre: "drama" },
-];
+import {
+  useQuery,
+  useMutation,
+  useQueryClient
+} from "@tanstack/react-query";
+import { getMovies, getMovie, createMovie } from "../api";
+
+export function useMovies() {
+  return useQuery({
+    queryKey: ["movies"],
+    queryFn: getMovies
+  });
+}
+export function useMovie(id) {
+  return useQuery({
+    queryKey: ["movies", id],
+    queryFn: () => getMovie(id)
+  });
+}
+export function useCreateMovie() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: createMovie,
+
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["movies"],
+      });
+    },
+  });
+}

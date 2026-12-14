@@ -1,17 +1,22 @@
-import { useParams } from "react-router";
-import { movies } from "../data/movies";
-import { useNavigate } from "react-router";
+import { useParams , useNavigate} from "react-router";
+import { useMovie } from "../data/movies";
+
 function MovieDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const movie = movies.find((movie) => movie.id === Number(id));
+    const { data: movie, isPending, isError, error } = useMovie(id);
+
+  if (isPending) return <p>Loading...</p>;
+
+  if (isError) return <p>{error.message}</p>;
 
   if (!movie) {
     return <h2>Movie not found</h2>;
   }
 
+
   return (
-    <div>
+     <div>
       <h1>{movie.title}</h1>
       <p>{movie.year}</p>
       <p>{movie.genre}</p>
@@ -19,5 +24,6 @@ function MovieDetails() {
     </div>
   );
 }
+
 
 export default MovieDetails;
